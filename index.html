@@ -1,442 +1,100 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Swipe Cleaner — Clean Photos by Swiping</title>
-    <meta name="description" content="Swipe Cleaner — the fastest way to declutter your photo library. Swipe left to bin, right to keep. 100% on-device, no ads, completely free.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0D0E13;
-            --surface: #16181F;
-            --surface-hi: #1E2129;
-            --accent: #B9A8FF;
-            --keep: #4ADE9E;
-            --bin: #FF6B5E;
-            --text: #F4F4F6;
-            --text-sec: #9A9DA8;
-            --stroke: rgba(255,255,255,0.07);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* ── NAV ── */
-        nav {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            background: rgba(13,14,19,0.8);
-            border-bottom: 1px solid var(--stroke);
-        }
-        nav .inner {
-            max-width: 1080px; margin: 0 auto;
-            padding: 14px 24px;
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        .nav-logo {
-            font-size: 18px; font-weight: 800;
-            background: linear-gradient(135deg, var(--accent), var(--keep));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .nav-links { display: flex; gap: 28px; list-style: none; }
-        .nav-links a {
-            color: var(--text-sec); text-decoration: none;
-            font-size: 14px; font-weight: 500;
-            transition: color 0.2s;
-        }
-        .nav-links a:hover { color: var(--text); }
-
-        /* ── HERO ── */
-        .hero {
-            padding: 140px 24px 80px;
-            text-align: center;
-            position: relative; overflow: hidden;
-        }
-        .hero::before {
-            content: '';
-            position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
-            width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(185,168,255,0.08) 0%, transparent 70%);
-            pointer-events: none;
-        }
-        .hero-badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: var(--surface); border: 1px solid var(--stroke);
-            padding: 6px 16px; border-radius: 100px;
-            font-size: 13px; font-weight: 600; color: var(--accent);
-            margin-bottom: 28px;
-        }
-        .hero-badge span { font-size: 14px; }
-        .hero h1 {
-            font-size: clamp(40px, 8vw, 72px);
-            font-weight: 900; line-height: 1.05;
-            letter-spacing: -2px;
-            margin-bottom: 20px;
-        }
-        .hero h1 .grad {
-            background: linear-gradient(135deg, var(--accent) 0%, var(--keep) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .hero p {
-            color: var(--text-sec); font-size: 18px;
-            max-width: 520px; margin: 0 auto 36px;
-            line-height: 1.7;
-        }
-        .hero-cta {
-            display: inline-flex; align-items: center; gap: 10px;
-            background: var(--accent); color: #0D0E13;
-            padding: 14px 32px; border-radius: 16px;
-            font-weight: 700; font-size: 16px;
-            text-decoration: none;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .hero-cta:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(185,168,255,0.3);
-        }
-        .hero-cta svg { width: 20px; height: 20px; }
-
-        /* ── HOW IT WORKS ── */
-        .how {
-            padding: 80px 24px;
-            max-width: 900px; margin: 0 auto;
-        }
-        .section-label {
-            font-size: 13px; font-weight: 700; color: var(--accent);
-            text-transform: uppercase; letter-spacing: 2px;
-            margin-bottom: 12px;
-        }
-        .section-title {
-            font-size: clamp(28px, 5vw, 40px);
-            font-weight: 800; letter-spacing: -1px;
-            margin-bottom: 48px;
-        }
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-        .step {
-            background: var(--surface);
-            border: 1px solid var(--stroke);
-            border-radius: 24px;
-            padding: 28px 24px;
-            text-align: center;
-        }
-        .step-icon {
-            width: 56px; height: 56px;
-            border-radius: 16px;
-            display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 16px;
-            font-size: 26px;
-        }
-        .step:nth-child(1) .step-icon { background: rgba(185,168,255,0.12); }
-        .step:nth-child(2) .step-icon { background: rgba(255,107,94,0.12); }
-        .step:nth-child(3) .step-icon { background: rgba(74,222,158,0.12); }
-        .step h3 {
-            font-size: 17px; font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .step p { color: var(--text-sec); font-size: 14px; line-height: 1.6; }
-
-        /* ── FEATURES ── */
-        .features {
-            padding: 80px 24px;
-            max-width: 900px; margin: 0 auto;
-        }
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 16px;
-        }
-        .feat {
-            background: var(--surface);
-            border: 1px solid var(--stroke);
-            border-radius: 20px;
-            padding: 24px;
-            display: flex; gap: 14px; align-items: flex-start;
-        }
-        .feat-dot {
-            width: 10px; height: 10px;
-            border-radius: 50%;
-            margin-top: 6px; flex-shrink: 0;
-        }
-        .feat h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-        .feat p { color: var(--text-sec); font-size: 13px; line-height: 1.5; }
-
-        /* ── PRIVACY ── */
-        .privacy {
-            padding: 80px 24px;
-            max-width: 760px; margin: 0 auto;
-        }
-        .privacy-hero {
-            text-align: center;
-            margin-bottom: 48px;
-        }
-        .privacy-badge {
-            display: inline-block;
-            background: rgba(74,222,158,0.1);
-            color: var(--keep);
-            font-size: 13px; font-weight: 700;
-            padding: 6px 16px; border-radius: 100px;
-            margin-bottom: 16px;
-        }
-        .privacy-card {
-            background: var(--surface);
-            border: 1px solid var(--stroke);
-            border-radius: 24px;
-            padding: 36px 32px;
-            margin-bottom: 16px;
-        }
-        .privacy-card h3 {
-            font-size: 18px; font-weight: 700;
-            margin-bottom: 12px;
-        }
-        .privacy-card p {
-            color: var(--text-sec); font-size: 15px;
-            line-height: 1.7; margin-bottom: 12px;
-        }
-        .privacy-card p:last-child { margin-bottom: 0; }
-        .privacy-card ul {
-            list-style: none; padding: 0; margin: 0 0 12px;
-        }
-        .privacy-card ul li {
-            color: var(--text-sec); font-size: 14px;
-            padding: 6px 0 6px 20px;
-            position: relative;
-        }
-        .privacy-card ul li::before {
-            content: ''; position: absolute; left: 0; top: 14px;
-            width: 6px; height: 6px; border-radius: 50%;
-            background: var(--accent);
-        }
-        .effective-date {
-            text-align: center;
-            color: var(--text-sec); font-size: 13px;
-            margin-top: 24px;
-        }
-
-        /* ── CONTACT / FOOTER ── */
-        .footer {
-            border-top: 1px solid var(--stroke);
-            padding: 40px 24px;
-            text-align: center;
-        }
-        .footer-inner {
-            max-width: 600px; margin: 0 auto;
-        }
-        .footer h3 {
-            font-size: 20px; font-weight: 800;
-            margin-bottom: 8px;
-        }
-        .footer p { color: var(--text-sec); font-size: 14px; margin-bottom: 20px; }
-        .footer a.email {
-            color: var(--accent); text-decoration: none;
-            font-weight: 600; font-size: 15px;
-        }
-        .footer a.email:hover { text-decoration: underline; }
-        .footer-bottom {
-            margin-top: 32px; padding-top: 20px;
-            border-top: 1px solid var(--stroke);
-            color: var(--text-sec); font-size: 12px;
-        }
-        .footer-links { display: flex; gap: 24px; justify-content: center; margin-top: 10px; }
-        .footer-links a { color: var(--text-sec); text-decoration: none; font-size: 12px; }
-        .footer-links a:hover { color: var(--text); }
-
-        /* ── MOBILE ── */
-        @media (max-width: 600px) {
-            .nav-links { display: none; }
-            .hero { padding: 120px 20px 60px; }
-            .hero p { font-size: 16px; }
-            .steps { grid-template-columns: 1fr; }
-            .feature-grid { grid-template-columns: 1fr; }
-            .privacy-card { padding: 24px 20px; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleanup: Free Storage</title>
+<meta name="description" content="Cleanup helps you find duplicate photos, similar shots, large videos and screenshots and free up storage on your iPhone. Your photos never leave your device.">
+<style>
+  :root{--bg:#0d0b14;--card:#17141f;--line:#2a2535;--text:#f3f1f7;--muted:#a9a3b8;--accent:#b8a6ff;--accent2:#8c6bff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;background:rgba(13,11,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:10}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  nav b{font-size:18px}
+  nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:15px}
+  nav a:hover{color:var(--text)}
+  .hero{text-align:center;padding:72px 0 48px}
+  .hero h1{font-size:44px;line-height:1.1;margin:0 0 14px;letter-spacing:-.5px}
+  .hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:18px;max-width:560px;margin:0 auto 28px}
+  .btn{display:inline-block;background:var(--accent);color:#120f1a;font-weight:600;padding:14px 26px;border-radius:14px;text-decoration:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 56px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  section{padding:40px 0;border-top:1px solid var(--line)}
+  section h2{font-size:28px;margin:0 0 6px}
+  section h3{font-size:18px;margin:26px 0 6px}
+  section p,section li{color:#d8d3e3}
+  .meta{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:18px 0}
+  footer{color:var(--muted);font-size:14px;text-align:center;padding:36px 0 48px;border-top:1px solid var(--line)}
+  @media (max-width:520px){.hero h1{font-size:34px}nav a{margin-left:12px}}
+</style>
 </head>
 <body>
 
-<!-- NAV -->
-<nav>
-    <div class="inner">
-        <div class="nav-logo">Swipe Cleaner</div>
-        <ul class="nav-links">
-            <li><a href="#how">How It Works</a></li>
-            <li><a href="#features">Features</a></li>
-            <li><a href="#privacy">Privacy</a></li>
-            <li><a href="#contact">Contact</a></li>
-        </ul>
-    </div>
-</nav>
+<nav><div class="wrap"><b>Cleanup</b><div><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#contact">Contact</a></div></div></nav>
 
-<!-- HERO -->
-<section class="hero">
-    <div class="hero-badge">
-        <span>🧹</span> Free · No Ads · 100% On-Device
-    </div>
-    <h1>Swipe away the<br><span class="grad">clutter</span></h1>
-    <p>Your camera roll doesn't need 12,000 photos. Swipe left to bin, right to keep — reclaim your storage in minutes.</p>
-    <a href="https://apps.apple.com/us/app/swipe-cleaner-clean-photos/id6783360103" class="hero-cta">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 21.99 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 21.99C7.79 22.03 6.8 20.68 5.96 19.47C4.25 16.94 2.94 12.33 4.7 9.29C5.57 7.78 7.13 6.81 8.82 6.79C10.1 6.77 11.32 7.65 12.11 7.65C12.89 7.65 14.37 6.58 15.92 6.75C16.57 6.78 18.39 7.02 19.56 8.72C19.47 8.78 17.39 9.97 17.41 12.5C17.44 15.53 20.06 16.53 20.09 16.54C20.07 16.6 19.67 18.02 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/></svg>
-        Download on the App Store
-    </a>
-</section>
+<div class="wrap">
+  <header class="hero">
+    <h1>Free up storage.<br><span>Keep the memories that matter.</span></h1>
+    <p>Cleanup finds duplicate photos, similar shots, large videos and old screenshots so you can clear space on your iPhone in minutes.</p>
+    <a class="btn" href="https://apps.apple.com/app/id6783360103">Download on the App Store</a>
+  </header>
 
-<!-- HOW IT WORKS -->
-<section class="how" id="how">
-    <div class="section-label">How It Works</div>
-    <h2 class="section-title">Three gestures. That's it.</h2>
-    <div class="steps">
-        <div class="step">
-            <div class="step-icon">👆</div>
-            <h3>Pick a Deck</h3>
-            <p>Quick sweep everything, or jump into Screenshots, Videos, or any specific month.</p>
-        </div>
-        <div class="step">
-            <div class="step-icon">👈</div>
-            <h3>Swipe to Decide</h3>
-            <p>Left to bin, right to keep. Each card shows the photo full-size with date and file size.</p>
-        </div>
-        <div class="step">
-            <div class="step-icon">🗑️</div>
-            <h3>Review & Delete</h3>
-            <p>Check your bin, undo mistakes, then delete in one tap. iOS confirms before removing anything.</p>
-        </div>
-    </div>
-</section>
+  <div class="grid" id="features">
+    <div class="card"><h3>Storage dashboard</h3><p>See what's using your space and how much you can reclaim.</p></div>
+    <div class="card"><h3>Swipe to clean</h3><p>Left to bin, right to keep. Fast and satisfying.</p></div>
+    <div class="card"><h3>Similar photos</h3><p>Look-alike shots grouped automatically. Keep the best.</p></div>
+    <div class="card"><h3>Large videos & screenshots</h3><p>Find the biggest space hogs instantly.</p></div>
+    <div class="card"><h3>On This Day</h3><p>Relive photos from past years and tidy them up.</p></div>
+    <div class="card"><h3>Face ID Vault</h3><p>Keep sensitive photos together, locked inside Cleanup.</p></div>
+  </div>
 
-<!-- FEATURES -->
-<section class="features" id="features">
-    <div class="section-label">Features</div>
-    <h2 class="section-title">Everything you need,<br>nothing you don't.</h2>
-    <div class="feature-grid">
-        <div class="feat">
-            <div class="feat-dot" style="background: var(--accent)"></div>
-            <div>
-                <h4>Smart Decks</h4>
-                <p>Quick Sweep, Screenshots, Videos, or pick any month. Attack clutter your way.</p>
-            </div>
-        </div>
-        <div class="feat">
-            <div class="feat-dot" style="background: var(--keep)"></div>
-            <div>
-                <h4>Inline Video</h4>
-                <p>Videos play right on the card. No need to leave the sweep to review them.</p>
-            </div>
-        </div>
-        <div class="feat">
-            <div class="feat-dot" style="background: var(--bin)"></div>
-            <div>
-                <h4>Undo Anytime</h4>
-                <p>Made a mistake? One tap to bring any photo back from the bin instantly.</p>
-            </div>
-        </div>
-        <div class="feat">
-            <div class="feat-dot" style="background: var(--accent)"></div>
-            <div>
-                <h4>Session Stats</h4>
-                <p>See how many you kept, binned, and exactly how much storage you're freeing.</p>
-            </div>
-        </div>
-        <div class="feat">
-            <div class="feat-dot" style="background: var(--keep)"></div>
-            <div>
-                <h4>Safe Deletion</h4>
-                <p>Review your bin before deleting. iOS shows its own confirmation — nothing sneaky.</p>
-            </div>
-        </div>
-        <div class="feat">
-            <div class="feat-dot" style="background: var(--bin)"></div>
-            <div>
-                <h4>Progress Tracking</h4>
-                <p>See which months you've finished and track total storage freed over time.</p>
-            </div>
-        </div>
-    </div>
-</section>
+  <section id="privacy">
+    <h2>Privacy Policy</h2>
+    <div class="meta">Cleanup: Free Storage · Effective December 7, 2026</div>
 
-<!-- PRIVACY POLICY -->
-<section class="privacy" id="privacy">
-    <div class="privacy-hero">
-        <div class="privacy-badge">🔒 100% On-Device</div>
-        <div class="section-label">Privacy Policy</div>
-        <h2 class="section-title">Your photos stay yours.</h2>
-    </div>
+    <div class="note"><b>Your photos, videos and contacts stay on your iPhone.</b> Cleanup analyzes your library and contacts entirely on your device. We never upload, store or see your photos, videos or contacts. There is no account or sign-in.</div>
 
-    <div class="privacy-card">
-        <h3>Data We Collect</h3>
-        <p><strong style="color: var(--keep);">None.</strong> Swipe Cleaner does not collect, store, transmit, or share any personal data. There are no accounts, no analytics, no tracking, and no ads.</p>
-    </div>
+    <h3>Photos</h3>
+    <p>Photo library access is used to show, group and measure your photos and videos, and to move items you choose to iOS "Recently Deleted", where they can be recovered for 30 days. Photos you add to the Vault stay in your library in a "Cleanup Vault" album; the Vault screen is locked with Face ID inside the app.</p>
 
-    <div class="privacy-card">
-        <h3>Photo Library Access</h3>
-        <p>Swipe Cleaner requests access to your Photo Library to display your photos and videos for review. This access is used solely to:</p>
-        <ul>
-            <li>Display photos and videos for you to swipe through</li>
-            <li>Move items you choose to bin into the iOS deletion queue</li>
-            <li>Show file sizes so you can see how much storage you'll free</li>
-        </ul>
-        <p>Your photos never leave your device. Swipe Cleaner does not upload, copy, or transmit any images or videos anywhere.</p>
-    </div>
+    <h3>Contacts</h3>
+    <p>Contacts access is used only to find duplicate and incomplete contacts on your device. Contacts are changed only when you confirm, and they never leave your device.</p>
 
-    <div class="privacy-card">
-        <h3>Local Storage</h3>
-        <p>Swipe Cleaner stores a small amount of data on your device using UserDefaults:</p>
-        <ul>
-            <li>IDs of photos you've already reviewed (so you don't see them again)</li>
-            <li>Lifetime stats (total freed storage, deleted count)</li>
-        </ul>
-        <p>This data stays on your device and is never transmitted. You can reset it anytime from within the app.</p>
-    </div>
+    <h3>Notifications</h3>
+    <p>Optional daily reminders are scheduled on your device. You can change the time or turn them off at any time in Cleanup → Settings.</p>
 
-    <div class="privacy-card">
-        <h3>Third-Party Services</h3>
-        <p>Swipe Cleaner uses no third-party SDKs, analytics tools, crash reporters, or ad networks. There is zero network activity.</p>
-    </div>
+    <h3>Advertising</h3>
+    <p>Cleanup is free and shows ads provided by Google AdMob. To show and measure ads, Google may collect your device's advertising identifier (only if you allow tracking), approximate location derived from your IP address, information about ads you see and tap, and crash and performance data. This data is not linked to your identity by us.</p>
+    <ul>
+      <li>You can decline tracking in the iOS prompt, or later in Settings → Privacy &amp; Security → Tracking.</li>
+      <li>Users in the EU, UK and certain US states can review or change ad consent in Cleanup → Settings → Ad privacy choices.</li>
+      <li>Learn more in <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from apps that use its services</a>.</li>
+    </ul>
 
-    <div class="privacy-card">
-        <h3>Children's Privacy</h3>
-        <p>Swipe Cleaner does not collect data from anyone, including children under 13. The app is safe for all ages.</p>
-    </div>
+    <h3>Data stored on your device</h3>
+    <p>Your review progress, Bin contents, Vault list and settings are stored locally on your iPhone and are removed when you delete the app.</p>
 
-    <div class="privacy-card">
-        <h3>Changes</h3>
-        <p>If this policy is updated, the revised version will be posted at this URL with a new effective date.</p>
-    </div>
+    <h3>Children</h3>
+    <p>Cleanup is not directed at children under 13 and does not knowingly collect personal information from them.</p>
 
-    <p class="effective-date">Effective June 23, 2026</p>
-</section>
+    <h3>Changes</h3>
+    <p>If this policy changes, the updated version will be posted on this page with a new effective date.</p>
+  </section>
 
-<!-- FOOTER / CONTACT -->
-<footer class="footer" id="contact">
-    <div class="footer-inner">
-        <h3>Get in Touch</h3>
-        <p>Questions, feedback, or feature requests — we'd love to hear from you.</p>
-        <a href="mailto:asiftehreem76@gmail.com" class="email">asiftehreem76@gmail.com</a>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Swipe Cleaner. All rights reserved.</p>
-            <div class="footer-links">
-                <a href="#privacy">Privacy Policy</a>
-                <a href="mailto:asiftehreem76@gmail.com">Support</a>
-            </div>
-        </div>
-    </div>
-</footer>
+  <section id="contact">
+    <h2>Contact &amp; Support</h2>
+    <p>Questions, feedback or a problem with Cleanup? Email us and we'll get back to you.</p>
+    <p><a class="btn" href="mailto:asiftehreem76@gmail.com?subject=Cleanup%20Support">asiftehreem76@gmail.com</a></p>
+  </section>
+</div>
 
+<footer>© 2026 Tehreem Asif · Cleanup: Free Storage</footer>
 </body>
 </html>
